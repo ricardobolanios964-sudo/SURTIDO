@@ -1,0 +1,77 @@
+SURTIDO - Farmacia Bolaños   (beta 0.9.3)
+==========================================
+
+CÓMO VERLO EN XAMPP
+1. Copia la carpeta SURTIDO dentro de:  C:\xampp\htdocs\
+2. Enciende Apache en el panel de XAMPP.
+3. Abre en el navegador:  http://localhost/SURTIDO/?site=MC
+
+------------------------------------------
+CONECTAR CON TU HOJA (METRICAS)
+------------------------------------------
+PASO 1 - Pegar el Apps Script
+  1. Abre tu hoja METRICAS.
+  2. Extensiones > Apps Script.
+  3. Borra lo que trae el archivo Código.gs y pega TODO el contenido de apps-script/Code.gs
+  4. Guarda (icono de disquete).
+
+PASO 2 - Publicarlo
+  1. Botón azul "Implementar" > "Nueva implementación".
+  2. En el engrane elige "Aplicación web".
+  3. Ejecutar como: Yo
+     Quién tiene acceso: Cualquier persona
+  4. "Implementar" > autoriza con tu cuenta de Google
+     (si sale "Google no verificó esta app": Configuración avanzada > Ir a ... > Permitir).
+  5. Copia la "URL de la aplicación web" (termina en /exec).
+
+PASO 3 - Probar el link
+  Pega en el navegador:  TU_LINK?accion=cargar&site=MC
+  Debe salir un texto con "success":true y tus productos.
+
+PASO 4 - Conectar la app
+  Abre assets/js/config.js y cambia:
+     MODO_DEMO: false,
+     WEBAPP_URL: 'TU_LINK',
+  Guarda y recarga la página (Ctrl + F5).
+
+IMPORTANTE
+- Si cambias Code.gs después, hay que publicarlo otra vez:
+  Implementar > Gestionar implementaciones > lápiz > Versión: Nueva versión > Implementar.
+  (Así el link no cambia.)
+- SURTIDO está en formato Tabla. Si las filas nuevas quedan fuera de la tabla,
+  conviértela a rango normal (menú de la tabla > Convertir en rango). Los datos no cambian.
+- Borra cualquier dato de prueba que haya en SURTIDO antes de empezar:
+  un código escrito ahí cuenta como "ya llenado".
+
+------------------------------------------
+QUÉ HACE
+------------------------------------------
+- Lee los productos de UBICACIONES_MC (A Código, B Nombre, D Categoría, E Marca).
+- Guarda en SURTIDO: Código, Nombre, Marca, Solicitado, Espacio, Fecha, Hora.
+- Cada código se guarda una sola vez. Si otra persona ya lo llenó, avisa y no lo repite.
+- Cada 20 segundos revisa si otra persona llenó productos.
+
+ESCÁNER
+- Tu hoja no tiene columna de código de barras: por ahora el escáner solo encuentra
+  productos si el código leído es igual al Código Producto.
+- La cámara solo funciona en https o en localhost.
+
+ARCHIVOS
+- index.html ............. la pantalla
+- assets/css/surtido.css . colores y diseño
+- assets/js/config.js .... ajustes (modo demo, link del Apps Script, sucursales)
+- assets/js/api.js ....... lectura y guardado
+- assets/js/app.js ....... funcionamiento de la pantalla
+- apps-script/Code.gs .... el código que va en tu hoja de Google
+
+CÓDIGO EN USO (desde 0.8.0)
+- La primera vez, la app pide el nombre de la persona (se guarda en ese navegador).
+- Al abrir un producto, queda apartado a su nombre. Los demás lo ven con candado
+  ("Dani lo está llenando") y no pueden abrirlo.
+- Se libera al guardar, al cancelar, al cerrar la página, o solo a los 2 minutos sin señal.
+
+LLENADOS EN VIVO (desde 0.9.0)
+- Cuando alguien guarda un código, a los demás se les quita de Pendientes y pasa a Llenados
+  (la lista se revisa cada 10 s y al volver a la app). Sale un aviso abajo.
+- Si alguien toca un código que otra persona ya llenó, el servidor lo revisa en la hoja,
+  no abre el formulario y lo pasa a Llenados.
